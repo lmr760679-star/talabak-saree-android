@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>طلبك سريع - Talabak Saree</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #00ccbc;
+      --primary-dark: #00a396;
+      --dark: #2e3333;
+      --muted: #687373;
+      --bg: #f6f8f8;
+      --card: #ffffff;
+      --accent: #ff5a5f;
+      --success: #16a34a;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--dark); padding-bottom: 80px; }
+    
+    /* Role Switcher Bar */
+    .role-bar {
+      background: #1e2424; color: #fff; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .role-bar .brand { font-weight: 800; font-size: 16px; color: var(--primary); display: flex; align-items: center; gap: 6px; }
+    .role-tabs { display: flex; gap: 6px; }
+    .role-btn {
+      background: rgba(255,255,255,0.1); border: none; color: #ddd;
+      padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .role-btn.active { background: var(--primary); color: #002b27; }
+
+    /* Views */
+    .view { display: none; max-width: 600px; margin: 0 auto; padding: 16px; }
+    .view.active { display: block; }
+
+    /* Customer View */
+    .header-box { background: var(--card); padding: 16px; border-radius: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .loc-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+    .loc-row strong { color: var(--dark); font-size: 14px; }
+    .search-input {
+      width: 100%; padding: 12px 14px; border: 1.5px solid #e2e8f0; border-radius: 12px;
+      font-size: 14px; outline: none; background: #f9fbfb;
+    }
+    .search-input:focus { border-color: var(--primary); background: #fff; }
+
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: none; }
+    .cat-chip {
+      background: var(--card); border: 1px solid #e2e8f0; padding: 8px 14px; border-radius: 20px;
+      white-space: nowrap; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .rest-card {
+      background: var(--card); border-radius: 16px; overflow: hidden; margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05); cursor: pointer; transition: transform 0.15s;
+    }
+    .rest-card:active { transform: scale(0.99); }
+    .rest-banner {
+      height: 120px; display: flex; align-items: center; justify-content: center;
+      font-size: 46px; position: relative;
+    }
+    .eta-badge {
+      position: absolute; bottom: 10px; left: 10px; background: #fff; padding: 4px 10px;
+      border-radius: 20px; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .rest-info { padding: 14px; }
+    .rest-title { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 17px; }
+    .rating { background: #ecfdf5; color: var(--success); padding: 2px 8px; border-radius: 8px; font-size: 13px; }
+    .rest-meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    /* Menu Modal / Section */
+    .menu-item {
+      background: var(--card); padding: 14px; border-radius: 14px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .add-btn {
+      background: var(--primary); color: #fff; border: none; padding: 8px 14px;
+      border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    .back-btn {
+      background: #e2e8f0; border: none; padding: 8px 14px; border-radius: 10px;
+      font-weight: 700; margin-bottom: 12px; cursor: pointer;
+    }
+
+    /* Floating Cart Bar */
+    .cart-bar {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 32px); max-width: 568px; background: var(--primary); color: #fff;
+      padding: 14px 18px; border-radius: 16px; display: none; justify-content: space-between;
+      align-items: center; font-weight: 800; box-shadow: 0 6px 20px rgba(0,204,188,0.4); cursor: pointer; z-index: 900;
+    }
+
+    /* Tracking Card */
+    .track-card {
+      background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px;
+      border: 2px solid var(--primary); box-shadow: 0 4px 14px rgba(0,204,188,0.12);
+    }
+    .steps { display: flex; justify-content: space-between; margin: 14px 0; position: relative; }
+    .step { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); flex: 1; }
+    .step.done { color: var(--primary-dark); }
+    .step-dot {
+      width: 24px; height: 24px; border-radius: 50%; background: #e2e8f0; margin: 0 auto 4px;
+      display: flex; align-items: center; justify-content: center; font-size: 12px;
+    }
+    .step.done .step-dot { background: var(--primary); color: #fff; }
+
+    /* Merchant & Rider Cards */
+    .order-box {
+      background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05); border-right: 5px solid var(--primary);
+    }
+    .action-btn {
+      width: 100%; padding: 12px; border: none; border-radius: 12px; font-weight: 800;
+      font-size: 14px; cursor: pointer; margin-top: 10px; color: #fff; background: var(--primary-dark);
+    }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <div class="role-bar">
+    <div class="brand">⚡ طلبك سريع</div>
+    <div class="role-tabs">
+      <button class="role-btn active" onclick="switchRole('customer', this)">العميل</button>
+      <button class="role-btn" onclick="switchRole('merchant', this)">المطعم <span id="m-badge"></span></button>
+      <button class="role-btn" onclick="switchRole('rider', this)">المندوب <span id="r-badge"></span></button>
+    </div>
+  </div>
+
+  <!-- CUSTOMER VIEW -->
+  <div id="view-customer" class="view active">
+    <div id="active-tracking"></div>
+
+    <div id="home-section">
+      <div class="header-box">
+        <div class="loc-row">
+          <span>التوصيل إلى: <strong>حي المنصور، شارع الأميرات</strong></span>
+          <span>🇬🇧 نظام توصيل سريع</span>
+        </div>
+        <input type="text" id="searchInput" class="search-input" placeholder="ابحث عن مطعم أو وجبة..." oninput="renderRestaurants()" />
+      </div>
+
+      <div class="cats">
+        <div class="cat-chip active" onclick="filterCat('الكل', this)">الكل</div>
+        <div class="cat-chip" onclick="filterCat('برغر', this)">🍔 برغر</div>
+        <div class="cat-chip" onclick="filterCat('مشويات', this)">🍢 مشويات</div>
+        <div class="cat-chip" onclick="filterCat('بيتزا', this)">🍕 بيتزا</div>
+        <div class="cat-chip" onclick="filterCat('حلويات', this)">🍰 حلويات</div>
+      </div>
+
+      <div id="restaurants-list"></div>
+    </div>
+
+    <div id="menu-section" style="display:none;">
+      <button class="back-btn" onclick="closeMenu()">→ العودة للمطاعم</button>
+      <div id="menu-header" class="header-box"></div>
+      <div id="menu-items"></div>
+    </div>
+
+    <div id="checkout-section" style="display:none;">
+      <button class="back-btn" onclick="closeCheckout()">→ تعديل السلة</button>
+      <div class="header-box">
+        <h3 style="margin-top:0;">ملخص الطلب</h3>
+        <div id="checkout-items"></div>
+        <hr style="border:none;border-top:1px solid #eee;margin:12px 0;">
+        <div style="display:flex;justify-content:space-between;font-weight:700;">
+          <span>رسوم التوصيل السريع</span><span>2,500 د.ع</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:17px;margin-top:8px;color:var(--primary-dark);">
+          <span>الإجمالي الكلي</span><span id="checkout-total"></span>
+        </div>
+        <div style="margin-top:14px;">
+          <label style="font-weight:700;font-size:13px;">طريقة الدفع:</label>
+          <select id="pay-method" class="search-input" style="margin-top:6px;">
+            <option value="الدفع عند الاستلام (كاش)">💵 الدفع عند الاستلام (كاش)</option>
+            <option value="بطاقة مصرفية / Apple Pay">💳 بطاقة مصرفية / Apple Pay</option>
+          </select>
+        </div>
+        <button class="action-btn" onclick="placeOrder()">تأكيد وإرسال الطلب الآن 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MERCHANT VIEW -->
+  <div id="view-merchant" class="view">
+    <h2 style="margin-top:4px;">لوحة استقبال طلبات المطعم 🍳</h2>
+    <div id="merchant-orders"></div>
+  </div>
+
+  <!-- RIDER VIEW -->
+  <div id="view-rider" class="view">
+    <h2 style="margin-top:4px;">تطبيق المندوب السريع 🛵</h2>
+    <div id="rider-orders"></div>
+  </div>
+
+  <div id="cart-bar" class="cart-bar" onclick="openCheckout()">
+    <span id="cart-count">0 عناصر</span>
+    <span>إتمام الطلب</span>
+    <span id="cart-total">0 د.ع</span>
+  </div>
+
+  <script>
+    const restaurants = [
+      {
+        id: 1, name: "برغر ستيشن لندن", cat: "برغر", rating: "4.9", eta: "20-30 د", bg: "#fef3c7", icon: "🍔",
+        menu: [
+          { id: 101, name: "دبل سماش برغر بالجبن", price: 8500, desc: "لحم بقري طازج مع صلصة لندن الخاصة" },
+          { id: 102, name: "كرسبي تشيكن برغر", price: 7500, desc: "صدر دجاج مقرمش مع خس وصلصة الثوم" },
+          { id: 103, name: "بطاطس مقرمشة بالجبن", price: 3500, desc: "بطاطس ذهبية مغطاة بجبن الشيدر" }
+        ]
+      },
+      {
+        id: 2, name: "نابولي بيتزا هاوس", cat: "بيتزا", rating: "4.8", eta: "25-35 د", bg: "#fee2e2", icon: "🍕",
+        menu: [
+          { id: 201, name: "بيتزا مارغريتا إيطالية", price: 10000, desc: "عجينة مخمرة 48 ساعة مع موزاريلا طازجة" },
+          { id: 202, name: "بيتزا بيبروني سوبريم", price: 12500, desc: "بيبروني بقري فاخر مع فلفل وزيتون" }
+        ]
+      },
+      {
+        id: 3, name: "مشويات السلطان", cat: "مشويات", rating: "4.9", eta: "30-40 د", bg: "#dcfce7", icon: "🍢",
+        menu: [
+          { id: 301, name: "نفر كباب عراقي مشوي", price: 11000, desc: "يقدم مع خبز التنور الحار والطماطم المشوية" },
+          { id: 302, name: "تكة لحم غنم", price: 13000, desc: "قطع لحم غنم متبلة ومشوية على الفحم" }
+        ]
+      },
+      {
+        id: 4, name: "سويت كلاود", cat: "حلويات", rating: "4.7", eta: "15-25 د", bg: "#f3e8ff", icon: "🍰",
+        menu: [
+          { id: 401, name: "تشيز كيك فستق حلبي", price: 5500, desc: "طبقة بسكويت مقرمشة مع كريمة الفستق" },
+          { id: 402, name: "وافل نوتيلا وفراولة", price: 6000, desc: "وافل بلجيكي ساخن مع شوكولاتة وفواكه" }
+        ]
+      }
+    ];
+
+    let selectedCat = 'الكل';
+    let currentRest = null;
+    let cart = [];
+    let orders = [];
+
+    function switchRole(role, btn) {
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + role).classList.add('active');
+      renderAll();
+    }
+
+    function filterCat(cat, el) {
+      selectedCat = cat;
+      document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderRestaurants();
+    }
+
+    function renderRestaurants() {
+      const q = document.getElementById('searchInput').value.trim();
+      const list = document.getElementById('restaurants-list');
+      const filtered = restaurants.filter(r =>
+        (selectedCat === 'الكل' || r.cat === selectedCat) &&
+        (r.name.includes(q) || r.menu.some(m => m.name.includes(q)))
+      );
+      list.innerHTML = filtered.map(r => `
+        <div class="rest-card" onclick="openMenu(${r.id})">
+          <div class="rest-banner" style="background:${r.bg}">
+            <span>${r.icon}</span>
+            <div class="eta-badge">⏱ ${r.eta}</div>
+          </div>
+          <div class="rest-info">
+            <div class="rest-title">
+              <span>${r.name}</span>
+              <span class="rating">★ ${r.rating}</span>
+            </div>
+            <div class="rest-meta">${r.cat} • توصيل سريع 2,500 د.ع</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openMenu(id) {
+      currentRest = restaurants.find(r => r.id === id);
+      document.getElementById('home-section').style.display = 'none';
+      document.getElementById('menu-section').style.display = 'block';
+      document.getElementById('menu-header').innerHTML = `
+        <h2 style="margin:0;">${currentRest.icon} ${currentRest.name}</h2>
+        <div style="color:var(--muted);font-size:13px;margin-top:4px;">★ ${currentRest.rating} • وقت التوصيل المتوقع ${currentRest.eta}</div>
+      `;
+      document.getElementById('menu-items').innerHTML = currentRest.menu.map(m => `
+        <div class="menu-item">
+          <div>
+            <div style="font-weight:800;">${m.name}</div>
+            <div style="font-size:12px;color:var(--muted);margin:3px 0;">${m.desc}</div>
+            <div style="font-weight:700;color:var(--primary-dark);">${m.price.toLocaleString()} د.ع</div>
+          </div>
+          <button class="add-btn" onclick="addToCart(${m.id})">+ أضف</button>
+        </div>
+      `).join('');
+    }
+
+    function closeMenu() {
+      document.getElementById('menu-section').style.display = 'none';
+      document.getElementById('home-section').style.display = 'block';
+    }
+
+    function addToCart(itemId) {
+      const item = currentRest.menu.find(m => m.id === itemId);
+      const existing = cart.find(c => c.id === itemId);
+      if (existing) existing.qty++;
+      else cart.push({ ...item, qty: 1, restName: currentRest.name });
+      updateCartBar();
+    }
+
+    function updateCartBar() {
+      const bar = document.getElementById('cart-bar');
+      if (cart.length === 0) { bar.style.display = 'none'; return; }
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cart-count').innerText = count + ' عناصر';
+      document.getElementById('cart-total').innerText = total.toLocaleString() + ' د.ع';
+      bar.style.display = 'flex';
+    }
+
+    function openCheckout() {
+      document.getElementById('home-section').style.display = 'none';
+      document.getElementById('menu-section').style.display = 'none';
+      document.getElementById('checkout-section').style.display = 'block';
+      document.getElementById('cart-bar').style.display = 'none';
+      const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('checkout-items').innerHTML = cart.map(i => `
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:14px;">
+          <span>${i.qty} × ${i.name}</span>
+          <strong>${(i.price * i.qty).toLocaleString()} د.ع</strong>
+        </div>
+      `).join('');
+      document.getElementById('checkout-total').innerText = (sub + 2500).toLocaleString() + ' د.ع';
+    }
+
+    function closeCheckout() {
+      document.getElementById('checkout-section').style.display = 'none';
+      document.getElementById('home-section').style.display = 'block';
+      updateCartBar();
+    }
+
+    function placeOrder() {
+      const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const order = {
+        id: Math.floor(1000 + Math.random() * 9000),
+        restName: cart[0].restName,
+        items: [...cart],
+        total: sub + 2500,
+        pay: document.getElementById('pay-method').value,
+        status: 'new' // new -> preparing -> ready -> delivering -> delivered
+      };
+      orders.unshift(order);
+      cart = [];
+      document.getElementById('checkout-section').style.display = 'none';
+      document.getElementById('home-section').style.display = 'block';
+      updateCartBar();
+      renderAll();
+    }
+
+    function updateOrderStatus(id, nextStatus) {
+      const o = orders.find(x => x.id === id);
+      if (o) o.status = nextStatus;
+      renderAll();
+    }
+
+    function renderAll() {
+      // Customer Tracking
+      const active = orders.find(o => o.status !== 'delivered');
+      const trackDiv = document.getElementById('active-tracking');
+      if (active) {
+        const s = active.status;
+        trackDiv.innerHTML = `
+          <div class="track-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>تتبع طلبك #${active.id} من ${active.restName}</strong>
+              <span style="background:#e6fffa;color:var(--primary-dark);padding:3px 10px;border-radius:12px;font-size:12px;font-weight:800;">مباشر</span>
+            </div>
+            <div class="steps">
+              <div class="step done"><div class="step-dot">✓</div>تم الإرسال</div>
+              <div class="step ${['preparing','ready','delivering'].includes(s)?'done':''}"><div class="step-dot">🍳</div>قيد التحضير</div>
+              <div class="step ${['ready','delivering'].includes(s)?'done':''}"><div class="step-dot">📦</div>جاهز</div>
+              <div class="step ${s==='delivering'?'done':''}"><div class="step-dot">🛵</div>في الطريق</div>
+            </div>
+            <div style="font-size:12px;color:var(--muted);text-align:center;">
+              انتقل لتبويب <strong>المطعم</strong> ثم <strong>المندوب</strong> بالأعلى لمحاكاة سير الطلب!
+            </div>
+          </div>
+        `;
+      } else {
+        trackDiv.innerHTML = '';
+      }
+
+      // Merchant View
+      const mOrders = orders.filter(o => ['new', 'preparing'].includes(o.status));
+      document.getElementById('m-badge').innerText = mOrders.length ? `(${mOrders.length})` : '';
+      document.getElementById('merchant-orders').innerHTML = mOrders.length ? mOrders.map(o => `
+        <div class="order-box">
+          <div style="display:flex;justify-content:space-between;font-weight:800;">
+            <span>طلب #${o.id} - ${o.restName}</span>
+            <span>${o.total.toLocaleString()} د.ع</span>
+          </div>
+          <div style="font-size:13px;margin:8px 0;color:var(--muted);">
+            ${o.items.map(i => `${i.qty}× ${i.name}`).join(' ، ')}
+          </div>
+          ${o.status === 'new'
+            ? `<button class="action-btn" onclick="updateOrderStatus(${o.id}, 'preparing')">قبول الطلب وبدء التحضير 👨‍🍳</button>`
+            : `<button class="action-btn" style="background:var(--success);" onclick="updateOrderStatus(${o.id}, 'ready')">الطلب جاهز للاستلام من المندوب ✅</button>`
+          }
+        </div>
+      `).join('') : '<div class="empty-state">لا توجد طلبات جديدة حالياً. أرسل طلباً من تبويب "العميل".</div>';
+
+      // Rider View
+      const rOrders = orders.filter(o => ['ready', 'delivering'].includes(o.status));
+      document.getElementById('r-badge').innerText = rOrders.length ? `(${rOrders.length})` : '';
+      document.getElementById('rider-orders').innerHTML = rOrders.length ? rOrders.map(o => `
+        <div class="order-box" style="border-right-color:var(--warning);">
+          <div style="display:flex;justify-content:space-between;font-weight:800;">
+            <span>توصيل #${o.id} (${o.restName})</span>
+            <span>${o.pay}</span>
+          </div>
+          <div style="font-size:13px;margin:8px 0;color:var(--muted);">
+            الوجهة: حي المنصور، شارع الأميرات • التحصيل: ${o.total.toLocaleString()} د.ع
+          </div>
+          ${o.status === 'ready'
+            ? `<button class="action-btn" style="background:var(--warning);color:#000;" onclick="updateOrderStatus(${o.id}, 'delivering')">استلام الطلب من المطعم والانطلاق 🛵</button>`
+            : `<button class="action-btn" style="background:var(--success);" onclick="updateOrderStatus(${o.id}, 'delivered')">تم التسليم للعميل بنجاح 🎉</button>`
+          }
+        </div>
+      `).join('') : '<div class="empty-state">لا توجد طلبات جاهزة للتوصيل حالياً.</div>';
+    }
+
+    renderRestaurants();
+    renderAll();
+  </script>
+</body>
+</html>
